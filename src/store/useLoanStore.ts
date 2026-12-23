@@ -12,9 +12,18 @@ interface LoanState {
     totalRegistered: number;
     averageCreditScore: number;
     totalLoanVolume: number;
+    totalDisbursed: number;
     pendingApplications: number;
+    offeredApplications: number;
+    approvedApplications: number;
+    rejectedApplications: number;
     activeLendersCount: number;
     systemRiskFlagCount: number;
+    approvalRate: number;
+    averageROI: number;
+    npaRatio: number;
+    riskDistribution: { low: number; medium: number; high: number };
+    recentActivity: { id: string; farmerName: string; amount: number; status: string; rate: number; updatedAt: string }[];
   } | null;
   isLoading: boolean;
   isSaving: boolean;

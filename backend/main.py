@@ -280,6 +280,17 @@ async def get_farmer_profile(farmer_id: str):
     return {"status": "success", "data": profile}
 
 
+@app.get("/api/farmers")
+async def get_all_farmers():
+    """
+    Get all registered farmers (for admin dashboard).
+    """
+    farmers = []
+    for farmer_id, data in MOCK_KYC_DB.items():
+        entry = dict(data)
+        entry["farmerId"] = farmer_id
+        farmers.append(entry)
+    return {"status": "success", "data": farmers}
 
 if __name__ == "__main__":
     import uvicorn

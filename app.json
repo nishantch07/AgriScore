@@ -6,8 +6,21 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "AgriScore needs access to your photos to analyse crop health.",
+          "cameraPermission": "AgriScore needs camera access to capture crop field images for AI disease detection."
+        }
+      ]
+    ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "AgriScore needs camera access to capture crop images for AI disease analysis.",
+        "NSPhotoLibraryUsageDescription": "AgriScore needs photo library access to select crop images for AI analysis."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -16,7 +29,12 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"

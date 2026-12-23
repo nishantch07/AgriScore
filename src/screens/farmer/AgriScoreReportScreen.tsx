@@ -8,9 +8,9 @@ export default function AgriScoreReportScreen() {
   const { creditScore, kycDetails } = useFarmerStore();
 
   const getProgressColor = (val: number) => {
-    if (val >= 80) return colors.success;
-    if (val >= 50) return colors.warning;
-    return colors.error;
+    if (val >= 85) return colors.success;
+    if (val >= 70) return colors.warning;
+    return '#EA580C'; // orange for 60-69 range
   };
 
   const modules = [
@@ -18,7 +18,7 @@ export default function AgriScoreReportScreen() {
       name: 'Crop Health Rating',
       weight: '20%',
       icon: <Sprout size={18} color={colors.primaryDark} />,
-      score: creditScore?.cropHealth || 40,
+      score: creditScore?.cropHealth || 70,
       description: 'Calculated from crop diagnostic photos uploaded, pest incidence history, and soil health conditions.',
       tips: 'Take regular photos of crop foliage using the Crop AI module to demonstrate active health monitoring.'
     },
@@ -26,7 +26,7 @@ export default function AgriScoreReportScreen() {
       name: 'Yield Stability Index',
       weight: '20%',
       icon: <Activity size={18} color="#3B82F6" />,
-      score: creditScore?.yieldStability || 30,
+      score: creditScore?.yieldStability || 68,
       description: 'Based on land holding size, historical crop outputs, crop rotation cycles, and land ownership type.',
       tips: 'Longer-term lease agreements or owned land structures improve this index.'
     },
@@ -34,7 +34,7 @@ export default function AgriScoreReportScreen() {
       name: 'Climate & Weather Vulnerability',
       weight: '15%',
       icon: <Globe size={18} color="#8B5CF6" />,
-      score: creditScore?.climateRisk || 40,
+      score: creditScore?.climateRisk || 72,
       description: 'Based on historical district weather anomalies, rainfall predictions, and drought resilience.',
       tips: 'Upgrade irrigation properties to modern setups to mitigate low rain vulnerabilities.'
     },
@@ -42,7 +42,7 @@ export default function AgriScoreReportScreen() {
       name: 'Farming Practice Rating',
       weight: '15%',
       icon: <TrendingUp size={18} color="#EC4899" />,
-      score: creditScore?.farmingPractice || 30,
+      score: creditScore?.farmingPractice || 70,
       description: 'Calculated from soil conservation practice selection, biological crop protection usage, and irrigation mechanism.',
       tips: 'Adopt drip or sprinkler irrigation and organic soil amendments to boost rating.'
     },
@@ -50,7 +50,7 @@ export default function AgriScoreReportScreen() {
       name: 'Financial Capability Score',
       weight: '20%',
       icon: <Landmark size={18} color={colors.accentDark} />,
-      score: creditScore?.financialCapability || 20,
+      score: creditScore?.financialCapability || 65,
       description: 'Evaluates annual farm revenues, bank statement history, existing debt ratio, and credit history.',
       tips: 'Keep debts low, clear active loans on time, and direct farm income transactions through your registered bank account.'
     },
@@ -58,7 +58,7 @@ export default function AgriScoreReportScreen() {
       name: 'Trust & Verification Rating',
       weight: '10%',
       icon: <FileCheck size={18} color="#06B6D4" />,
-      score: creditScore?.trustVerification || 50,
+      score: creditScore?.trustVerification || 75,
       description: 'Determines the validity of identification uploads, physical address verification, and GPS coordinate tracking.',
       tips: 'Ensure all KYC documentation details match precisely with bank and identity registers.'
     }

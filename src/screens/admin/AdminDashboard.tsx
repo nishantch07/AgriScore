@@ -3,7 +3,10 @@ import { View, Text, ScrollView, TouchableOpacity, RefreshControl, StyleSheet, A
 import { useAuthStore } from '../../store/useAuthStore';
 import { useLoanStore } from '../../store/useLoanStore';
 import { colors } from '../../theme/colors';
-import { BarChart3, Users, Landmark, AlertTriangle, ShieldCheck, LogOut, ChevronRight } from 'lucide-react-native';
+import {
+  BarChart3, Users, Landmark, AlertTriangle, ShieldCheck, LogOut, ChevronRight,
+  TrendingUp, Percent, PieChart, Activity, Clock, CheckCircle, XCircle, Send
+} from 'lucide-react-native';
 
 export default function AdminDashboard({ navigation }: any) {
   const { logout, user } = useAuthStore();
@@ -32,6 +35,22 @@ export default function AdminDashboard({ navigation }: any) {
     );
   }
 
+  const stats = adminStats as any;
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'PENDING': return colors.warning;
+      case 'OFFERED': return '#3B82F6';
+      case 'APPROVED': return colors.success;
+      case 'REJECTED': return colors.error;
+      case 'DISBURSED': return '#8B5CF6';
+      default: return colors.muted;
+    }
+  };
+
+  const riskDist = stats?.riskDistribution || { low: 0, medium: 0, high: 0 };
+  const totalRiskCount = riskDist.low + riskDist.medium + riskDist.high;
+
   return (
     <ScrollView 
       style={styles.container}
@@ -41,7 +60,7 @@ export default function AdminDashboard({ navigation }: any) {
       {/* Admin Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.roleText}>Lender Account</Text>
+          <Text style={styles.roleText}>Lender Operations Console</Text>
           <Text style={styles.emailText}>{user?.email}</Text>
         </View>
         <TouchableOpacity onPress={handleLogout} style={styles.logoutBtn}>
@@ -49,52 +68,133 @@ export default function AdminDashboard({ navigation }: any) {
         </TouchableOpacity>
       </View>
 
-      {/* Analytics KPI Metrics Grid */}
+      {/* Primary KPI Cards Grid (2x2) */}
       <Text style={styles.sectionTitle}>Portfolio Overview</Text>
       
       <View style={styles.statsGrid}>
-        {/* Metric Card 1 */}
         <View style={styles.statCard}>
           <View style={[styles.iconBox, { backgroundColor: colors.primaryBg }]}>
             <Users size={20} color={colors.primaryDark} />
           </View>
-          <Text style={styles.statVal}>{adminStats?.totalRegistered || 0}</Text>
+          <Text style={styles.statVal}>{stats?.totalRegistered || 0}</Text>
           <Text style={styles.statLabel}>Registered Farmers</Text>
         </View>
 
-        {/* Metric Card 2 */}
         <View style={styles.statCard}>
           <View style={[styles.iconBox, { backgroundColor: '#EFF6FF' }]}>
             <ShieldCheck size={20} color="#2563EB" />
           </View>
-          <Text style={styles.statVal}>{adminStats?.averageCreditScore || 0}</Text>
+          <Text style={styles.statVal}>{stats?.averageCreditScore || 0}</Text>
           <Text style={styles.statLabel}>Avg AgriScore (0-100)</Text>
         </View>
 
-        {/* Metric Card 3 */}
         <View style={styles.statCard}>
           <View style={[styles.iconBox, { backgroundColor: '#FFF7ED' }]}>
-            <Landmark size={20} color="#EA580C" />
+            <AlertTriangle size={20} color="#EA580C" />
           </View>
-          <Text style={styles.statVal}>₹{(adminStats?.totalLoanVolume || 0).toLocaleString()}</Text>
-          <Text style={styles.statLabel}>Active Disbursed Loans</Text>
+          <Text style={styles.statVal}>{stats?.pendingApplications || 0}</Text>
+          <Text style={styles.statLabel}>Pending Audits</Text>
         </View>
 
-        {/* Metric Card 4 */}
         <View style={styles.statCard}>
-          <View style={[styles.iconBox, { backgroundColor: '#FEF2F2' }]}>
-            <AlertTriangle size={20} color={colors.error} />
+          <View style={[styles.iconBox, { backgroundColor: '#F0FDF4' }]}>
+            <Landmark size={20} color={colors.success} />
           </View>
-          <Text style={styles.statVal}>{adminStats?.pendingApplications || 0}</Text>
-          <Text style={styles.statLabel}>Pending Audits</Text>
+          <Text style={styles.statVal}>₹{((stats?.totalDisbursed || 0) / 1000).toFixed(0)}K</Text>
+          <Text style={styles.statLabel}>Total Disbursed</Text>
+        </View>
+      </View>
+
+      {/* Secondary KPI Row — Financial Performance */}
+      <Text style={styles.sectionTitle}>Financial Performance</Text>
+      <View style={styles.kpiRow}>
+        <View style={styles.kpiChip}>
+          <View style={[styles.kpiIcon, { backgroundColor: '#ECFDF5' }]}>
+            <CheckCircle size={14} color={colors.success} />
+          </View>
+          <View>
+            <Text style={styles.kpiValue}>{stats?.approvalRate || 0}%</Text>
+            <Text style={styles.kpiLabel}>Approval Rate</Text>
+          </View>
+        </View>
+        <View style={styles.kpiChip}>
+          <View style={[styles.kpiIcon, { backgroundColor: '#EFF6FF' }]}>
+            <TrendingUp size={14} color="#2563EB" />
+          </View>
+          <View>
+            <Text style={styles.kpiValue}>{stats?.averageROI || 0}%</Text>
+            <Text style={styles.kpiLabel}>Avg ROI (p.a.)</Text>
+          </View>
+        </View>
+        <View style={styles.kpiChip}>
+          <View style={[styles.kpiIcon, { backgroundColor: '#FEF2F2' }]}>
+            <AlertTriangle size={14} color={colors.error} />
+          </View>
+          <View>
+            <Text style={styles.kpiValue}>{stats?.npaRatio || 0}%</Text>
+            <Text style={styles.kpiLabel}>NPA Ratio</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Risk Distribution Card */}
+      <View style={styles.riskCard}>
+        <View style={styles.riskHeader}>
+          <PieChart size={16} color={colors.primaryDark} />
+          <Text style={styles.riskTitle}>Farmer Risk Distribution</Text>
+        </View>
+        
+        {/* Visual bar */}
+        {totalRiskCount > 0 ? (
+          <View style={styles.riskBarContainer}>
+            <View style={[styles.riskBarSegment, { flex: riskDist.low, backgroundColor: colors.success, borderTopLeftRadius: 6, borderBottomLeftRadius: 6 }]} />
+            <View style={[styles.riskBarSegment, { flex: riskDist.medium, backgroundColor: colors.warning }]} />
+            <View style={[styles.riskBarSegment, { flex: riskDist.high, backgroundColor: colors.error, borderTopRightRadius: 6, borderBottomRightRadius: 6 }]} />
+          </View>
+        ) : (
+          <View style={[styles.riskBarContainer, { backgroundColor: colors.lightGray, borderRadius: 6 }]} />
+        )}
+        
+        <View style={styles.riskLegend}>
+          <View style={styles.legendItem}>
+            <View style={[styles.legendDot, { backgroundColor: colors.success }]} />
+            <Text style={styles.legendText}>Low Risk ({riskDist.low})</Text>
+          </View>
+          <View style={styles.legendItem}>
+            <View style={[styles.legendDot, { backgroundColor: colors.warning }]} />
+            <Text style={styles.legendText}>Medium ({riskDist.medium})</Text>
+          </View>
+          <View style={styles.legendItem}>
+            <View style={[styles.legendDot, { backgroundColor: colors.error }]} />
+            <Text style={styles.legendText}>High ({riskDist.high})</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Pipeline Status Summary */}
+      <View style={styles.pipelineSummary}>
+        <Text style={styles.pipelineSummaryTitle}>Pipeline Status</Text>
+        <View style={styles.pipelineStatusRow}>
+          {[
+            { label: 'Pending', count: stats?.pendingApplications || 0, color: colors.warning, icon: <Clock size={12} color={colors.warning} /> },
+            { label: 'Offered', count: stats?.offeredApplications || 0, color: '#3B82F6', icon: <Send size={12} color="#3B82F6" /> },
+            { label: 'Approved', count: stats?.approvedApplications || 0, color: colors.success, icon: <CheckCircle size={12} color={colors.success} /> },
+            { label: 'Rejected', count: stats?.rejectedApplications || 0, color: colors.error, icon: <XCircle size={12} color={colors.error} /> },
+          ].map((item, i) => (
+            <View key={i} style={styles.pipelineStatusItem}>
+              {item.icon}
+              <Text style={[styles.pipelineStatusCount, { color: item.color }]}>{item.count}</Text>
+              <Text style={styles.pipelineStatusLabel}>{item.label}</Text>
+            </View>
+          ))}
         </View>
       </View>
 
       {/* Verification Pipeline CTA Card */}
       <View style={styles.pipelineCard}>
         <View style={styles.pipelineInfo}>
-          <Text style={styles.pipelineTitle}>Verification & Loan Pipeline</Text>
-          <Text style={styles.pipelineDesc}>Inspect farmer KYC files, review 6-module AI credit profiles, adjust offer interest rates/tenures, and action pending loan applications.</Text>
+          <Text style={styles.pipelineTitle}>Verification & Underwriting Pipeline</Text>
+          <Text style={styles.pipelineDesc}>Inspect KYC profiles, review AI credit assessments, adjust ROI and loan terms, and action pending applications through the full underwriting workflow.</Text>
         </View>
         <TouchableOpacity 
           onPress={() => navigation.navigate('VerificationPipeline')} 
@@ -105,20 +205,45 @@ export default function AdminDashboard({ navigation }: any) {
         </TouchableOpacity>
       </View>
 
-      {/* Lender System summary */}
+      {/* Recent Activity Feed */}
+      {stats?.recentActivity && stats.recentActivity.length > 0 && (
+        <View style={styles.activityCard}>
+          <View style={styles.activityHeader}>
+            <Activity size={16} color={colors.primaryDark} />
+            <Text style={styles.activityTitle}>Recent Loan Activity</Text>
+          </View>
+          {stats.recentActivity.map((item: any, i: number) => (
+            <View key={item.id || i} style={[styles.activityRow, i === stats.recentActivity.length - 1 && { borderBottomWidth: 0 }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.activityName}>{item.farmerName}</Text>
+                <Text style={styles.activityAmount}>₹{item.amount.toLocaleString()} @ {item.rate}%</Text>
+              </View>
+              <View style={[styles.activityBadge, { backgroundColor: getStatusColor(item.status) + '15' }]}>
+                <Text style={[styles.activityBadgeText, { color: getStatusColor(item.status) }]}>{item.status}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
+
+      {/* System Status */}
       <View style={styles.systemCard}>
         <Text style={styles.systemTitle}>System Status</Text>
         <View style={styles.systemRow}>
           <Text style={styles.systemLabel}>Lender Nodes Connected</Text>
-          <Text style={styles.systemVal}>{adminStats?.activeLendersCount || 4} Active</Text>
+          <Text style={styles.systemVal}>{stats?.activeLendersCount || 4} Active</Text>
         </View>
         <View style={styles.systemRow}>
           <Text style={styles.systemLabel}>Risk/Rejected Flags</Text>
-          <Text style={[styles.systemVal, { color: colors.error }]}>{adminStats?.systemRiskFlagCount || 0} Flags</Text>
+          <Text style={[styles.systemVal, { color: colors.error }]}>{stats?.systemRiskFlagCount || 0} Flags</Text>
         </View>
         <View style={styles.systemRow}>
           <Text style={styles.systemLabel}>AI ML Scoring Engine</Text>
           <Text style={[styles.systemVal, { color: colors.success }]}>Online</Text>
+        </View>
+        <View style={[styles.systemRow, { borderBottomWidth: 0 }]}>
+          <Text style={styles.systemLabel}>Total Loan Volume</Text>
+          <Text style={styles.systemVal}>₹{(stats?.totalLoanVolume || 0).toLocaleString()}</Text>
         </View>
       </View>
     </ScrollView>
@@ -147,11 +272,11 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   roleText: {
-    fontSize: 13,
+    fontSize: 11,
     color: colors.muted,
     fontWeight: '600',
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: 0.8,
   },
   emailText: {
     fontSize: 18,
@@ -167,16 +292,17 @@ const styles = StyleSheet.create({
     borderColor: colors.borderColor,
   },
   sectionTitle: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
     color: colors.charcoal,
-    marginBottom: 14,
+    marginBottom: 12,
+    marginTop: 4,
   },
   statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    marginBottom: 8,
   },
   statCard: {
     width: '48%',
@@ -184,21 +310,21 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderColor,
     borderRadius: 16,
-    padding: 16,
-    marginBottom: 16,
+    padding: 14,
+    marginBottom: 12,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.03,
     shadowRadius: 4,
-    elevation: 1.5,
+    elevation: 1,
   },
   iconBox: {
-    width: 36,
-    height: 36,
+    width: 34,
+    height: 34,
     borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   statVal: {
     fontSize: 20,
@@ -206,16 +332,133 @@ const styles = StyleSheet.create({
     color: colors.charcoal,
   },
   statLabel: {
+    fontSize: 10,
+    color: colors.muted,
+    fontWeight: '600',
+    marginTop: 3,
+  },
+  // Secondary KPI row
+  kpiRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  kpiChip: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.borderColor,
+    borderRadius: 12,
+    padding: 10,
+    marginHorizontal: 3,
+  },
+  kpiIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 8,
+  },
+  kpiValue: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: colors.charcoal,
+  },
+  kpiLabel: {
+    fontSize: 9,
+    color: colors.muted,
+    fontWeight: '600',
+    marginTop: 1,
+  },
+  // Risk distribution
+  riskCard: {
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.borderColor,
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 16,
+  },
+  riskHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+    gap: 8,
+  },
+  riskTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.charcoal,
+  },
+  riskBarContainer: {
+    flexDirection: 'row',
+    height: 12,
+    marginBottom: 10,
+    overflow: 'hidden',
+  },
+  riskBarSegment: {
+    height: '100%',
+  },
+  riskLegend: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+  legendItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  legendDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginRight: 5,
+  },
+  legendText: {
     fontSize: 11,
     color: colors.muted,
     fontWeight: '600',
-    marginTop: 4,
   },
+  // Pipeline summary
+  pipelineSummary: {
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.borderColor,
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 16,
+  },
+  pipelineSummaryTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.charcoal,
+    marginBottom: 12,
+  },
+  pipelineStatusRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+  pipelineStatusItem: {
+    alignItems: 'center',
+    gap: 4,
+  },
+  pipelineStatusCount: {
+    fontSize: 18,
+    fontWeight: '800',
+  },
+  pipelineStatusLabel: {
+    fontSize: 10,
+    color: colors.muted,
+    fontWeight: '600',
+  },
+  // Pipeline CTA
   pipelineCard: {
     backgroundColor: colors.primaryDeep,
     borderRadius: 18,
     padding: 18,
-    marginBottom: 24,
+    marginBottom: 16,
     shadowColor: colors.primaryDark,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.15,
@@ -252,6 +495,57 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginRight: 4,
   },
+  // Activity feed
+  activityCard: {
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.borderColor,
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 16,
+  },
+  activityHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.lightGray,
+    paddingBottom: 8,
+  },
+  activityTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.charcoal,
+  },
+  activityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.lightGray,
+  },
+  activityName: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.charcoal,
+  },
+  activityAmount: {
+    fontSize: 11,
+    color: colors.muted,
+    marginTop: 1,
+  },
+  activityBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  activityBadgeText: {
+    fontSize: 9,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+  },
+  // System status
   systemCard: {
     backgroundColor: colors.white,
     borderWidth: 1,
@@ -260,7 +554,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   systemTitle: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '700',
     color: colors.charcoal,
     marginBottom: 12,
@@ -268,7 +562,7 @@ const styles = StyleSheet.create({
   systemRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 10,
+    paddingVertical: 9,
     borderBottomWidth: 1,
     borderBottomColor: colors.lightGray,
   },

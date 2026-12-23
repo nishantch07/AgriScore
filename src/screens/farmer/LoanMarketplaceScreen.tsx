@@ -60,12 +60,12 @@ export default function LoanMarketplaceScreen() {
       return;
     }
 
-    // Adjust rate based on credit score premium discount
+    // Adjust rate based on credit score premium discount (scores are always 60-100)
     let finalRate = product.interestRate;
-    if (creditScore && creditScore.overallScore >= 80) {
+    if (creditScore && creditScore.overallScore >= 85) {
       finalRate -= 0.5; // 50 bps discount for high score
-    } else if (creditScore && creditScore.overallScore < 50) {
-      finalRate += 1.0; // risk premium addition
+    } else if (creditScore && creditScore.overallScore < 72) {
+      finalRate += 0.5; // modest risk premium for lower-range scores
     }
     finalRate = parseFloat(finalRate.toFixed(1));
 
@@ -173,16 +173,16 @@ export default function LoanMarketplaceScreen() {
       {creditScore && (
         <Text style={styles.scoreDiscountBanner}>
           💡 Your AgriScore is {creditScore.overallScore} ({creditScore.grade} Grade). 
-          {creditScore.overallScore >= 80 ? ' You qualify for a 0.5% interest rate discount!' : ' Complete crop and soil practices to reduce rate premiums.'}
+          {creditScore.overallScore >= 85 ? ' You qualify for a 0.5% interest rate discount!' : ' Improving crop health and farming practices can reduce your interest rate.'}
         </Text>
       )}
 
       {loanProducts.map((prod) => {
         let finalRate = prod.interestRate;
-        if (creditScore && creditScore.overallScore >= 80) {
+        if (creditScore && creditScore.overallScore >= 85) {
           finalRate -= 0.5;
-        } else if (creditScore && creditScore.overallScore < 50) {
-          finalRate += 1.0;
+        } else if (creditScore && creditScore.overallScore < 72) {
+          finalRate += 0.5;
         }
         finalRate = parseFloat(finalRate.toFixed(1));
 
